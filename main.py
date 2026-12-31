@@ -16,7 +16,6 @@ REPOSITORIES = [
     "https://github.com/keiyoushi/extensions-source.git",
     "https://github.com/aniyomiorg/aniyomi-extensions.git",
     "https://github.com/LNReader/lnreader-sources.git",
-    "https://github.com/kodjodevf/mangayomi-extensions.git",
     "https://github.com/miru-project/repo.git",
     "https://gitlab.com/shosetsuorg/extensions.git",
     "https://github.com/Aidoku-Community/sources.git",
@@ -43,7 +42,7 @@ OUTPUT_FILE = INPUT_FILE
 EXCLUSION_FILE = "whitelist.json"
 EXCLUDED_DOMAINS = set()
 with open(resolve_path(EXCLUSION_FILE), "r") as f:
-        EXCLUDED_DOMAINS = set(json.load(f))
+    EXCLUDED_DOMAINS = {d.strip().lower() for d in json.load(f)}
 
 INVALID_SYMBOLS = {
     '+', '!', '#', '$', '%', '^', '&', '*', '(', ')', '=', '[', ']', '{', '}', '<', '>', ',', ';', '"', "'", '/', '?', '\\', '|', '_', '~', '`', ' ',
@@ -56,9 +55,6 @@ SKIP_DIR_NAMES = {".git", ".github", "node_modules", "build", "dist",
                   "bin", "obj", "docs", "test", "tests", "assets"}
 MAX_FILE_BYTES = 3 * 1024 * 1024
 
-
-# Regex to catch variables like "a.callee.object.name" or "w.init.callee.property"
-VARIABLE_PATTERN = re.compile(r'^[a-z]\.[a-z0-9\.]+$', re.IGNORECASE)
 
 # ==========================================
 # 2. IANA Top Level Domain Fetcher
@@ -77,8 +73,7 @@ def fetch_valid_tlds() -> set:
                     tlds.add(line)
         print(f"   Loaded {len(tlds)} valid TLDs.")
     except Exception as e:
-        print(f"   [!] Failed to fetch TLDs: {e}")
-        tlds.update({"com", "net", "org", "io", "co", "to", "moe", "tv", "ru", "cc", "app", "name", "info"})
+        raise SystemExit(f"Failed to fetch TLD list: {e}")
     return tlds
 
 VALID_TLDS = fetch_valid_tlds()
@@ -87,11 +82,7 @@ VALID_TLDS = fetch_valid_tlds()
 # 3. Helper Functions & Logic
 # ==========================================
 
-HOSTNAME_RE = re.compile(
-    r'^(?=.{1,253}$)'
-    r'(?:a-z0-9?\.)+'
-    r'[a-z]{2,63}$'
-)
+URL_RE = re.compile(r'https?://((?:[a-z0-9-]+\.)+[a-z]{2,63})', re.IGNORECASE)
 
 def handle_remove_readonly(func, path, exc_info):
     os.chmod(path, stat.S_IWRITE)
@@ -101,9 +92,6 @@ def is_excluded(domain: str) -> bool:
     domain = domain.lower().strip()
     if domain in EXCLUDED_DOMAINS:
         return True
-    for excluded in EXCLUDED_DOMAINS:
-        if domain.endswith("." + excluded):
-            return True
     return False
 
 def extract_domains_from_file(file_path: str) -> set:
@@ -112,19 +100,7 @@ def extract_domains_from_file(file_path: str) -> set:
         with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
             content = f.read()
 
-        candidates = []
-
-        urls = HOSTNAME_RE.findall(content)
-        for url in urls:
-            try:
-                parsed = urlparse(url)
-                if parsed.hostname:
-                    candidates.append(parsed.hostname)
-            except Exception:
-                pass
-
-        naked_domains = HOSTNAME_RE.findall(content)
-        candidates.extend(naked_domains)
+        candidates = URL_RE.findall(content)
 
         for raw_domain in candidates:
             domain = raw_domain.lower().strip(".")
@@ -132,9 +108,6 @@ def extract_domains_from_file(file_path: str) -> set:
             if "." not in domain or domain.replace(".", "").isdigit():
                 continue
             if "$" in domain or "{" in domain or "}" in domain:
-                continue
-
-            if VARIABLE_PATTERN.match(domain):
                 continue
 
             tld = domain.split(".")[-1]
@@ -204,6 +177,8 @@ def process_repositories():
                     if os.path.splitext(file)[1].lower() not in SCAN_EXTENSIONS:
                         continue
                     file_path = os.path.join(root, file)
+                    if os.path.islink(file_path):
+                        continue
                     if os.path.getsize(file_path) > MAX_FILE_BYTES:
                         continue
                     extracted = extract_domains_from_file(file_path)
@@ -214,7 +189,7 @@ def process_repositories():
             print("  -> Deleting clone...")
             shutil.rmtree(temp_dir, onerror=handle_remove_readonly)
 
-    sorted_domains = sorted(all_domains)
+    sorted_domains = sorted(d for d in all_domains if d and not is_excluded(d))
     resolved_output = resolve_path(OUTPUT_FILE)
     os.makedirs(os.path.dirname(os.path.abspath(resolved_output)), exist_ok=True)
     with open(resolved_output, "w", encoding="utf-8") as f:
@@ -227,3 +202,5 @@ def process_repositories():
 
 if __name__ == "__main__":
     process_repositories()
+    with open(resolve_path(EXCLUSION_FILE), "w") as f:
+        json.dump(sorted(EXCLUDED_DOMAINS), f, indent=2)
