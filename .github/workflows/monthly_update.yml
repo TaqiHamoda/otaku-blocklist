@@ -1,0 +1,50 @@
+name: Monthly Blocklist Pipeline
+
+on:
+  schedule:
+    # 04:00 UTC on the 1st of every month
+    - cron: "0 4 1 * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run blocklist pipeline
+        env:
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
+        run: python main.py
+
+      - name: Commit and push updated lists
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add blocklist.txt whitelist.json search_state.json
+
+          if git diff --cached --quiet; then
+            echo "No changes to blocklist, whitelist, or search state."
+            exit 0
+          fi
+
+          git commit -m "chore: monthly blocklist and whitelist update"
+          git pull --rebase --autostash origin main
+          git push origin main

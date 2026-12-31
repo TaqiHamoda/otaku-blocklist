@@ -1,0 +1,52 @@
+{
+  "paths": {
+    "blocklist_file": "blocklist.txt",
+    "whitelist_file": "whitelist.json",
+    "keywords_file": "keywords.json",
+    "state_file": "search_state.json",
+    "rewrite_whitelist": true
+  },
+  "git_scan": {
+    "enabled": true,
+    "repositories": [
+      "https://github.com/keiyoushi/extensions-source.git",
+      "https://github.com/aniyomiorg/aniyomi-extensions.git",
+      "https://github.com/LNReader/lnreader-sources.git",
+      "https://github.com/miru-project/repo.git",
+      "https://gitlab.com/shosetsuorg/extensions.git",
+      "https://github.com/Aidoku-Community/sources.git",
+      "https://github.com/Smexhy/yomu-aidoku-sources.git",
+      "https://github.com/Suwayomi/tachiyomi-extension",
+      "https://github.com/yuzono/tachiyomi-extensions",
+      "https://github.com/timschneeb/tachiyomi-extensions",
+      "https://github.com/keiyoushi/extensions"
+    ],
+    "tld_url": "https://data.iana.org/TLD/tlds-alpha-by-domain.txt",
+    "scan_extensions": [
+      ".kt", ".kts", ".java", ".json", ".js", ".ts", ".xml", ".html",
+      ".css", ".py", ".md", ".txt", ".yml", ".yaml", ".gradle", ".properties", ".sh"
+    ],
+    "skip_dir_names": [
+      ".git", ".github", "node_modules", "build", "dist",
+      "bin", "obj", "docs", "test", "tests", "assets"
+    ],
+    "max_file_bytes": 3145728,
+    "invalid_symbols": [
+      "+", "!", "#", "$", "%", "^", "&", "*", "(", ")", "=", "[", "]", "{", "}",
+      "<", ">", ",", ";", "\"", "'", "/", "?", "\\", "|", "_", "~", "`", " "
+    ]
+  },
+  "brave_search": {
+    "enabled": true,
+    "api_url": "https://api.search.brave.com/res/v1/web/search",
+    "api_key_env": "BRAVE_SEARCH_API_KEY",
+    "max_requests": 1000,
+    "count": 20,
+    "pages": 5,
+    "delay": 0.25,
+    "safesearch": "off",
+    "operators": "true",
+    "max_retries": 4,
+    "timeout": 30
+  }
+}

@@ -1,163 +1,180 @@
+import json
 import os
 import re
 import shutil
-import json
 import stat
 import subprocess
 import tempfile
+import time
 import urllib.request
+from pathlib import Path
 from urllib.parse import urlparse
 
+import requests
+
+BASE_DIR = Path(__file__).resolve().parent
+SETTINGS_FILE = BASE_DIR / "settings.json"
+
+URL_RE = re.compile(r"https?://((?:[a-z0-9-]+\.)+[a-z]{2,63})", re.IGNORECASE)
+
+
+class RequestBudgetExceeded(Exception):
+    pass
+
+
+def resolve_path(path_str: str) -> Path:
+    p = Path(path_str)
+    if p.is_absolute():
+        return p
+    if Path.cwd().joinpath(p).exists():
+        return Path.cwd().joinpath(p).resolve()
+    return (BASE_DIR / p).resolve()
+
+
+def load_settings() -> dict:
+    if not SETTINGS_FILE.exists():
+        raise FileNotFoundError(f"Missing settings file: {SETTINGS_FILE}")
+    return json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
+
+
+def load_blocklist(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    return {
+        line.strip().lower()
+        for line in path.read_text(encoding="utf-8", errors="ignore").splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    }
+
+
+def save_blocklist(path: Path, domains: set[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sorted_domains = sorted(domains)
+    path.write_text(
+        "\n".join(sorted_domains) + ("\n" if sorted_domains else ""),
+        encoding="utf-8",
+    )
+
+
+def load_whitelist(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {entry.strip().lower() for entry in data if isinstance(entry, str) and entry.strip()}
+
+
+def save_whitelist(path: Path, whitelist: set[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(sorted(whitelist), indent=2) + "\n", encoding="utf-8")
+
+
+def is_whitelisted(domain: str, whitelist: set[str], check_parents: bool = False) -> bool:
+    d = domain.lower().strip(".")
+    if d in whitelist:
+        return True
+    if check_parents:
+        parts = d.split(".")
+        for i in range(1, len(parts) - 1):
+            if ".".join(parts[i:]) in whitelist:
+                return True
+    return False
+
+
+def clean_domain(raw: str, invalid_symbols: set[str]) -> str | None:
+    if not raw or any(sym in raw for sym in invalid_symbols):
+        return None
+    d = raw.lower().strip().strip('.,;:"\'()[]<>|')
+    d = d.replace("\\", "").strip(".")
+    if d.startswith("www."):
+        d = d[4:]
+    return d or None
+
+
+def normalize_host(url: str, invalid_symbols: set[str]) -> str | None:
+    try:
+        host = (urlparse(url).hostname or "").lower().strip(".")
+        if not host:
+            return None
+        return clean_domain(host, invalid_symbols)
+    except ValueError:
+        return None
+
+
 # ==========================================
-# 1. Configuration & Target Repositories
+# 1. Git Repository Scanner
 # ==========================================
 
-REPOSITORIES = [
-    "https://github.com/keiyoushi/extensions-source.git",
-    "https://github.com/aniyomiorg/aniyomi-extensions.git",
-    "https://github.com/LNReader/lnreader-sources.git",
-    "https://github.com/miru-project/repo.git",
-    "https://gitlab.com/shosetsuorg/extensions.git",
-    "https://github.com/Aidoku-Community/sources.git",
-    "https://github.com/Smexhy/yomu-aidoku-sources.git",
-    "https://github.com/Suwayomi/tachiyomi-extension",
-    "https://github.com/yuzono/tachiyomi-extensions",
-    "https://github.com/timschneeb/tachiyomi-extensions",
-    "https://github.com/keiyoushi/extensions",
-]
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-def resolve_path(path_str: str) -> str:
-    if os.path.isabs(path_str):
-        return path_str
-    if os.path.exists(path_str):
-        return os.path.abspath(path_str)
-    return os.path.join(BASE_DIR, path_str)
-
-INPUT_FILE = "blocklist.txt"
-OUTPUT_FILE = INPUT_FILE
-
-# Exact match or subdomain match for legitimate platforms & CDNs
-EXCLUSION_FILE = "whitelist.json"
-EXCLUDED_DOMAINS = set()
-with open(resolve_path(EXCLUSION_FILE), "r") as f:
-    EXCLUDED_DOMAINS = {d.strip().lower() for d in json.load(f)}
-
-INVALID_SYMBOLS = {
-    '+', '!', '#', '$', '%', '^', '&', '*', '(', ')', '=', '[', ']', '{', '}', '<', '>', ',', ';', '"', "'", '/', '?', '\\', '|', '_', '~', '`', ' ',
-}
-SCAN_EXTENSIONS = {
-    ".kt", ".kts", ".java", ".json", ".js", ".ts", ".xml", ".html",
-    ".css", ".py", ".md", ".txt", ".yml", ".yaml", ".gradle", ".properties", ".sh",
-}
-SKIP_DIR_NAMES = {".git", ".github", "node_modules", "build", "dist",
-                  "bin", "obj", "docs", "test", "tests", "assets"}
-MAX_FILE_BYTES = 3 * 1024 * 1024
-
-
-# ==========================================
-# 2. IANA Top Level Domain Fetcher
-# ==========================================
-
-def fetch_valid_tlds() -> set:
+def fetch_valid_tlds(url: str) -> set[str]:
     print("-> Fetching official IANA TLD list...")
-    tlds = set()
-    url = "https://data.iana.org/TLD/tlds-alpha-by-domain.txt"
+    tlds: set[str] = set()
     try:
         req = urllib.request.Request(url)
-        with urllib.request.urlopen(req) as response:
+        with urllib.request.urlopen(req, timeout=30) as response:
             for line in response:
-                line = line.decode('utf-8').strip().lower()
-                if line and not line.startswith('#'):
-                    tlds.add(line)
+                decoded = line.decode("utf-8").strip().lower()
+                if decoded and not decoded.startswith("#"):
+                    tlds.add(decoded)
         print(f"   Loaded {len(tlds)} valid TLDs.")
-    except Exception as e:
-        raise SystemExit(f"Failed to fetch TLD list: {e}")
+    except Exception as exc:
+        raise SystemExit(f"Failed to fetch TLD list: {exc}")
     return tlds
 
-VALID_TLDS = fetch_valid_tlds()
-
-# ==========================================
-# 3. Helper Functions & Logic
-# ==========================================
-
-URL_RE = re.compile(r'https?://((?:[a-z0-9-]+\.)+[a-z]{2,63})', re.IGNORECASE)
 
 def handle_remove_readonly(func, path, exc_info):
     os.chmod(path, stat.S_IWRITE)
     func(path)
 
-def is_excluded(domain: str) -> bool:
-    domain = domain.lower().strip()
-    if domain in EXCLUDED_DOMAINS:
-        return True
-    return False
 
-def extract_domains_from_file(file_path: str) -> set:
-    found_domains = set()
+def extract_domains_from_file(
+    file_path: Path,
+    valid_tlds: set[str],
+    whitelist: set[str],
+    invalid_symbols: set[str],
+) -> set[str]:
+    found: set[str] = set()
     try:
-        with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
-            content = f.read()
-
-        candidates = URL_RE.findall(content)
-
-        for raw_domain in candidates:
+        content = file_path.read_text(encoding="utf-8", errors="ignore")
+        for raw_domain in URL_RE.findall(content):
             domain = raw_domain.lower().strip(".")
-
             if "." not in domain or domain.replace(".", "").isdigit():
                 continue
             if "$" in domain or "{" in domain or "}" in domain:
                 continue
-
             tld = domain.split(".")[-1]
-            if tld not in VALID_TLDS:
+            if tld not in valid_tlds:
                 continue
-
-            if not is_excluded(domain):
-                found_domains.add(domain)
-
+            cleaned = clean_domain(domain, invalid_symbols)
+            if cleaned and not is_whitelisted(cleaned, whitelist, check_parents=False):
+                found.add(cleaned)
     except Exception:
         pass
+    return found
 
-    return found_domains
 
-# ==========================================
-# 4. Main Orchestration
-# ==========================================
+def run_git_scanner(
+    settings: dict,
+    blocklist: set[str],
+    whitelist: set[str],
+    blocklist_path: Path,
+) -> None:
+    cfg = settings["git_scan"]
+    if not cfg.get("enabled", True):
+        print("-> Git scanner disabled in settings.json; skipping.")
+        return
 
-def process_repositories():
-    all_domains = set()
-    def add_domain(raw: str) -> None:
-        if not raw or any([s in raw for s in INVALID_SYMBOLS]): return None
-        d = raw.lower().strip().strip('.,;:"\'()[]<>|')
-        d = d.replace('\\', '')      # drm\.cdn\.jp and drm\\.cdn\\.jp -> drm.cdn.jp
-        d = d.strip('.')
-        if d.startswith('www.'):
-            d = d[4:]
-        all_domains.add(d)
+    repos = cfg.get("repositories", [])
+    scan_exts = {e.lower() for e in cfg.get("scan_extensions", [])}
+    skip_dirs = set(cfg.get("skip_dir_names", []))
+    max_bytes = int(cfg.get("max_file_bytes", 3 * 1024 * 1024))
+    invalid_symbols = set(cfg.get("invalid_symbols", []))
+    valid_tlds = fetch_valid_tlds(cfg["tld_url"])
 
-    resolved_input = resolve_path(INPUT_FILE) if INPUT_FILE else None
-    if resolved_input and os.path.exists(resolved_input):
-        print(f"-> Reading initial domains from '{resolved_input}'...")
-        try:
-            with open(resolved_input, "r", encoding="utf-8", errors="ignore") as f:
-                for line in f:
-                    domain = line.strip().lower()
-                    if domain.startswith("www."):
-                        domain = domain[4:]
-                    if domain and not domain.startswith("#") and not is_excluded(domain):
-                        add_domain(domain)
-            print(f"   Loaded {len(all_domains)} initial domains from '{resolved_input}'.")
-        except Exception as e:
-            print(f"  [!] Failed to read input file: {e}")
-    elif INPUT_FILE:
-        print(f"  [!] Input file '{INPUT_FILE}' not found. Starting with empty set.")
+    # Prune any pre-existing whitelisted entries
+    blocklist.difference_update(d for d in blocklist if is_whitelisted(d, whitelist, check_parents=False))
 
-    for idx, repo_url in enumerate(REPOSITORIES, 1):
-        print(f"\n[{idx}/{len(REPOSITORIES)}] Processing: {repo_url}")
+    for idx, repo_url in enumerate(repos, 1):
+        print(f"\n[{idx}/{len(repos)}] Processing: {repo_url}")
         temp_dir = tempfile.mkdtemp(prefix="repo_scan_")
-
         try:
             print("  -> Shallow cloning repository...")
             result = subprocess.run(
@@ -165,42 +182,238 @@ def process_repositories():
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
-
             if result.returncode != 0:
                 print("  [!] Clone failed. Skipping repository.")
                 continue
 
             print("  -> Scanning source files...")
             for root, dirs, files in os.walk(temp_dir):
-                dirs[:] = [d for d in dirs if d not in SKIP_DIR_NAMES]
-                for file in files:
-                    if os.path.splitext(file)[1].lower() not in SCAN_EXTENSIONS:
+                dirs[:] = [d for d in dirs if d not in skip_dirs]
+                for file_name in files:
+                    file_path = Path(root) / file_name
+                    if file_path.suffix.lower() not in scan_exts:
                         continue
-                    file_path = os.path.join(root, file)
-                    if os.path.islink(file_path):
+                    if file_path.is_symlink():
                         continue
-                    if os.path.getsize(file_path) > MAX_FILE_BYTES:
+                    try:
+                        if file_path.stat().st_size > max_bytes:
+                            continue
+                    except OSError:
                         continue
-                    extracted = extract_domains_from_file(file_path)
-                    for domain in extracted:
-                        add_domain(domain)
 
+                    for domain in extract_domains_from_file(file_path, valid_tlds, whitelist, invalid_symbols):
+                        if not is_whitelisted(domain, whitelist, check_parents=False):
+                            blocklist.add(domain)
         finally:
             print("  -> Deleting clone...")
             shutil.rmtree(temp_dir, onerror=handle_remove_readonly)
 
-    sorted_domains = sorted(d for d in all_domains if d and not is_excluded(d))
-    resolved_output = resolve_path(OUTPUT_FILE)
-    os.makedirs(os.path.dirname(os.path.abspath(resolved_output)), exist_ok=True)
-    with open(resolved_output, "w", encoding="utf-8") as f:
-        for domain in sorted_domains:
-            f.write(f"{domain}\n")
+    save_blocklist(blocklist_path, blocklist)
+    print(f"\n-> Git scan complete. Blocklist size: {len(blocklist)}")
+
+
+# ==========================================
+# 2. Brave Search Populator
+# ==========================================
+
+def save_state(path: Path, state: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def brave_search(
+    session: requests.Session,
+    api_key: str,
+    query: str,
+    offset: int,
+    state: dict,
+    state_path: Path,
+    cfg: dict,
+) -> dict:
+    max_requests = int(cfg.get("max_requests", 1000))
+    if state["requests_used"] >= max_requests:
+        raise RequestBudgetExceeded(f"Reached max_requests={max_requests}")
+
+    headers = {
+        "Accept": "application/json",
+        "X-Subscription-Token": api_key,
+    }
+    params = {
+        "q": query,
+        "count": min(max(int(cfg.get("count", 20)), 1), 20),
+        "offset": min(max(offset, 0), 9),
+        "safesearch": cfg.get("safesearch", "off"),
+        "operators": cfg.get("operators", "true"),
+    }
+    max_retries = int(cfg.get("max_retries", 4))
+    timeout = float(cfg.get("timeout", 30))
+
+    for attempt in range(max_retries + 1):
+        state["requests_used"] += 1
+        save_state(state_path, state)
+
+        resp = session.get(cfg["api_url"], headers=headers, params=params, timeout=timeout)
+        if resp.status_code == 429:
+            if state["requests_used"] >= max_requests:
+                raise RequestBudgetExceeded(f"Reached max_requests={max_requests}")
+            retry_after = float(resp.headers.get("Retry-After", 1.5 * (attempt + 1)))
+            time.sleep(retry_after)
+            continue
+        if resp.status_code >= 500 and attempt < max_retries:
+            if state["requests_used"] >= max_requests:
+                raise RequestBudgetExceeded(f"Reached max_requests={max_requests}")
+            time.sleep(1.5 * (attempt + 1))
+            continue
+        resp.raise_for_status()
+        return resp.json()
+
+    resp.raise_for_status()
+    return {}
+
+
+def search_populate(
+    query: str,
+    session: requests.Session,
+    api_key: str,
+    blocklist: set[str],
+    whitelist: set[str],
+    added: set[str],
+    state: dict,
+    state_path: Path,
+    cfg: dict,
+    invalid_symbols: set[str],
+) -> None:
+    max_pages = min(max(int(cfg.get("pages", 5)), 1), 10)
+    delay = float(cfg.get("delay", 0.25))
+
+    for page in range(max_pages):
+        payload = brave_search(session, api_key, query, page, state, state_path, cfg)
+        results = payload.get("web", {}).get("results", [])
+        for item in results:
+            host = normalize_host(item.get("url", ""), invalid_symbols)
+            if not host or is_whitelisted(host, whitelist, check_parents=True):
+                continue
+            if host not in blocklist:
+                blocklist.add(host)
+                added.add(host)
+
+        if not payload.get("query", {}).get("more_results_available", False):
+            break
+        if delay:
+            time.sleep(delay)
+
+
+def run_brave_search(
+    settings: dict,
+    blocklist: set[str],
+    whitelist: set[str],
+    blocklist_path: Path,
+    keywords_path: Path,
+    state_path: Path,
+) -> None:
+    cfg = settings["brave_search"]
+    if not cfg.get("enabled", True):
+        print("-> Brave Search disabled in settings.json; skipping.")
+        return
+
+    api_key_env = cfg.get("api_key_env", "BRAVE_SEARCH_API_KEY")
+    api_key = os.getenv(api_key_env, "").strip()
+    if not api_key:
+        raise RuntimeError(f"Set {api_key_env} in your environment.")
+
+    if not keywords_path.exists():
+        raise FileNotFoundError(f"Missing keywords file: {keywords_path}")
+
+    kw_data = json.loads(keywords_path.read_text(encoding="utf-8"))
+    format_groups = kw_data.get("format_groups", [])
+    prompts = kw_data.get("prompts", [])
+    invalid_symbols = set(settings.get("git_scan", {}).get("invalid_symbols", []))
+
+    state = {"requests_used": 0, "completed_queries": []}
+    if state_path.exists():
+        loaded = json.loads(state_path.read_text(encoding="utf-8"))
+        state["requests_used"] = int(loaded.get("requests_used", 0))
+        state["completed_queries"] = list(loaded.get("completed_queries", []))
+
+    completed = set(state["completed_queries"])
+    added: set[str] = set()
+    queries_run = 0
+    requests_before = state["requests_used"]
+    max_requests = int(cfg.get("max_requests", 1000))
+    delay = float(cfg.get("delay", 0.25))
+
+    try:
+        with requests.Session() as session:
+            for fmt_group in format_groups:
+                for prompt in prompts:
+                    if state["requests_used"] >= max_requests:
+                        raise RequestBudgetExceeded(f"Reached max_requests={max_requests}")
+
+                    query = f"{fmt_group} {prompt}".strip()
+                    if query in completed:
+                        continue
+
+                    try:
+                        search_populate(
+                            query,
+                            session,
+                            api_key,
+                            blocklist,
+                            whitelist,
+                            added,
+                            state,
+                            state_path,
+                            cfg,
+                            invalid_symbols,
+                        )
+                    except requests.HTTPError as exc:
+                        print(f"HTTP error for query {query!r}: {exc}")
+                        break
+
+                    completed.add(query)
+                    queries_run += 1
+                    state["completed_queries"] = sorted(completed)
+                    save_state(state_path, state)
+                    save_blocklist(blocklist_path, blocklist)
+
+                    if delay:
+                        time.sleep(delay)
+    except RequestBudgetExceeded as exc:
+        print(f"Stopped: {exc}")
+
+    total_queries = len(format_groups) * len(prompts)
+    session_requests = state["requests_used"] - requests_before
+    print(f"Queries completed this session: {queries_run} (total: {len(completed)}/{total_queries})")
+    print(f"API requests used this session: {session_requests} (total: {state['requests_used']}/{max_requests})")
+    print(f"New hosts added: {len(added)} (total blocklist size: {len(blocklist)})")
+
+
+# ==========================================
+# 3. Main Entrypoint
+# ==========================================
+
+def main() -> None:
+    settings = load_settings()
+    paths = settings["paths"]
+
+    blocklist_path = resolve_path(paths["blocklist_file"])
+    whitelist_path = resolve_path(paths["whitelist_file"])
+    keywords_path = resolve_path(paths["keywords_file"])
+    state_path = resolve_path(paths["state_file"])
+
+    blocklist = load_blocklist(blocklist_path)
+    whitelist = load_whitelist(whitelist_path)
+
+    run_git_scanner(settings, blocklist, whitelist, blocklist_path)
+    run_brave_search(settings, blocklist, whitelist, blocklist_path, keywords_path, state_path)
+
+    if paths.get("rewrite_whitelist", True):
+        save_whitelist(whitelist_path, whitelist)
 
     print("\n" + "=" * 40)
-    print(f"DONE: {len(sorted_domains)} unique domains saved to '{resolved_output}'.")
+    print(f"DONE: {len(blocklist)} unique domains saved to '{blocklist_path}'.")
     print("=" * 40)
 
+
 if __name__ == "__main__":
-    process_repositories()
-    with open(resolve_path(EXCLUSION_FILE), "w") as f:
-        json.dump(sorted(EXCLUDED_DOMAINS), f, indent=2)
+    main()
