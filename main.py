@@ -387,6 +387,8 @@ def run_brave_search(
     print(f"API requests used this session: {session_requests} (total: {state['requests_used']}/{max_requests})")
     print(f"New hosts added: {len(added)} (total blocklist size: {len(blocklist)})")
 
+    os.remove(state_path) if state_path.exists() else None
+
 
 # ==========================================
 # 3. Main Entrypoint
