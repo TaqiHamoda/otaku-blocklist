@@ -27,7 +27,7 @@ REPOSITORIES = [
     "https://github.com/keiyoushi/extensions",
 ]
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 def resolve_path(path_str: str) -> str:
     if os.path.isabs(path_str):
