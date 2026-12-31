@@ -1,6 +1,7 @@
 import os
 import re
 import shutil
+import json
 import stat
 import subprocess
 import tempfile
@@ -20,6 +21,10 @@ REPOSITORIES = [
     "https://gitlab.com/shosetsuorg/extensions.git",
     "https://github.com/Aidoku-Community/sources.git",
     "https://github.com/Smexhy/yomu-aidoku-sources.git",
+    "https://github.com/Suwayomi/tachiyomi-extension",
+    "https://github.com/yuzono/tachiyomi-extensions",
+    "https://github.com/timschneeb/tachiyomi-extensions",
+    "https://github.com/keiyoushi/extensions",
 ]
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,36 +36,26 @@ def resolve_path(path_str: str) -> str:
         return os.path.abspath(path_str)
     return os.path.join(BASE_DIR, path_str)
 
-INPUT_FILE = "refined-blacklist.txt"
-OUTPUT_FILE = os.path.join("lists", INPUT_FILE)
+INPUT_FILE = "blocklist.txt"
+OUTPUT_FILE = INPUT_FILE
 
 # Exact match or subdomain match for legitimate platforms & CDNs
-EXCLUDED_DOMAINS = {
-    '127.0.0.1', 'aidoku.app', 'akamai.net', 'amazon.com', 'android.com', 'android.googlesource.com',
-    'apache.org', 'apple.com', 'archiveofourown.org', 'bing.com', 'blogger.com', 'blogspot.com',
-    'browserleaks.com', 'cloudflare.com', 'cloudflareclient.com', 'cloudfront.net', 'contributor-covenant.org',
-    'creativecommons.org', 'dailymotion.com', 'ddos-guard.net', 'deviantart.com', 'discord.com', 'discord.gg',
-    'discordapp.com', 'dummyimage.com', 'eslint.org', 'example.com', 'facebook.com', 'fastly.net',
-    'flaticon.com', 'git-scm.com', 'gitee.com', 'github.com', 'github.io', 'githubusercontent.com',
-    'gitlab.com', 'google.com', 'googleapis.com', 'googlesource.com', 'googletagmanager.com',
-    'googleusercontent.com', 'gradle.org', 'gstatic.com', 'ibb.co', 'ibm.com', 'imgbox.com', 'imgur.com',
-    'imgur.io', 'ipify.org', 'jetbrains.com', 'jitpack.io', 'js.org', 'jsdelivr.net', 'json-schema.org',
-    'jsoup.org', 'ko-fi.com', 'kobo.com', 'kotlinlang.org', 'krakenfiles.com', 'leagueoflegends.com',
-    'localhost', 'maven.org', 'media-amazon.com', 'medium.com', 'microsoft.com', 'mixdrop.co',
-    'mobilelegends.com', 'mozilla.org', 'npmjs.com', 'npmmirror.com', 'opencollective.com',
-    'openfontlicense.org', 'opensource.google', 'opensource.org', 'oracle.com', 'pagead2.googlesyndication.com',
-    'patreon.com', 'pkg.go.dev', 'placehold.co', 'postimg.cc', 'protobuf.dev', 'pypi.org', 'reddit.com',
-    'schema.org', 'semver.org', 'shadcn.com', 'shields.io', 'stackoverflow.com', 'syndication.realsrv.com',
-    't.me', 'telegram.org', 'themoviedb.org', 'tidal.com', 'tiktok.com', 'twimg.com', 'twitter.com',
-    'unpkg.com', 'vercel.app', 'vitejs.dev', 'vk.com', 'w3.org', 'weserv.nl', 'wikimedia.org', 'wikipedia.org',
-    'wordpress.org', 'x.com', 'youtu.be', 'youtube.com'
-}
+EXCLUSION_FILE = "whitelist.json"
+EXCLUDED_DOMAINS = set()
+with open(resolve_path(EXCLUSION_FILE), "r") as f:
+        EXCLUDED_DOMAINS = set(json.load(f))
 
-CODE_FILE_EXTENSIONS = {
-    "json", "js", "ts", "kt", "kts", "xml", "html", "css", "py", 
-    "md", "txt", "yml", "yaml", "png", "jpg", "jpeg", "gif", "svg", 
-    "zip", "jar", "gradle", "properties", "sh", "bat", "exe", "dll"
+INVALID_SYMBOLS = {
+    '+', '!', '#', '$', '%', '^', '&', '*', '(', ')', '=', '[', ']', '{', '}', '<', '>', ',', ';', '"', "'", '/', '?', '\\', '|', '_', '~', '`', ' ',
 }
+SCAN_EXTENSIONS = {
+    ".kt", ".kts", ".java", ".json", ".js", ".ts", ".xml", ".html",
+    ".css", ".py", ".md", ".txt", ".yml", ".yaml", ".gradle", ".properties", ".sh",
+}
+SKIP_DIR_NAMES = {".git", ".github", "node_modules", "build", "dist",
+                  "bin", "obj", "docs", "test", "tests", "assets"}
+MAX_FILE_BYTES = 3 * 1024 * 1024
+
 
 # Regex to catch variables like "a.callee.object.name" or "w.init.callee.property"
 VARIABLE_PATTERN = re.compile(r'^[a-z]\.[a-z0-9\.]+$', re.IGNORECASE)
@@ -92,9 +87,11 @@ VALID_TLDS = fetch_valid_tlds()
 # 3. Helper Functions & Logic
 # ==========================================
 
-URL_PATTERN = re.compile(r'https?://[^\s\'"<>\[\]\(\)]+', re.IGNORECASE)
-_NAKED_DOMAIN = r'[a-zA-Z0-9](?:[a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)+\.[a-zA-Z]{2,24}'
-NAKED_DOMAIN_PATTERN = re.compile(r'["\'\[\(](' + _NAKED_DOMAIN + r')["\'\]\)]', re.IGNORECASE)
+HOSTNAME_RE = re.compile(
+    r'^(?=.{1,253}$)'
+    r'(?:a-z0-9?\.)+'
+    r'[a-z]{2,63}$'
+)
 
 def handle_remove_readonly(func, path, exc_info):
     os.chmod(path, stat.S_IWRITE)
@@ -116,8 +113,8 @@ def extract_domains_from_file(file_path: str) -> set:
             content = f.read()
 
         candidates = []
-        
-        urls = URL_PATTERN.findall(content)
+
+        urls = HOSTNAME_RE.findall(content)
         for url in urls:
             try:
                 parsed = urlparse(url)
@@ -126,28 +123,21 @@ def extract_domains_from_file(file_path: str) -> set:
             except Exception:
                 pass
 
-        naked_domains = NAKED_DOMAIN_PATTERN.findall(content)
+        naked_domains = HOSTNAME_RE.findall(content)
         candidates.extend(naked_domains)
 
         for raw_domain in candidates:
             domain = raw_domain.lower().strip(".")
-            if domain.startswith("www."):
-                domain = domain[4:]
 
             if "." not in domain or domain.replace(".", "").isdigit():
                 continue
             if "$" in domain or "{" in domain or "}" in domain:
                 continue
 
-            # NEW: Filter out single-letter variable chains (e.g. a.novel.name)
             if VARIABLE_PATTERN.match(domain):
                 continue
 
             tld = domain.split(".")[-1]
-            
-            if tld in CODE_FILE_EXTENSIONS:
-                continue
-
             if tld not in VALID_TLDS:
                 continue
 
@@ -165,6 +155,14 @@ def extract_domains_from_file(file_path: str) -> set:
 
 def process_repositories():
     all_domains = set()
+    def add_domain(raw: str) -> None:
+        if not raw or any([s in raw for s in INVALID_SYMBOLS]): return None
+        d = raw.lower().strip().strip('.,;:"\'()[]<>|')
+        d = d.replace('\\', '')      # drm\.cdn\.jp and drm\\.cdn\\.jp -> drm.cdn.jp
+        d = d.strip('.')
+        if d.startswith('www.'):
+            d = d[4:]
+        all_domains.add(d)
 
     resolved_input = resolve_path(INPUT_FILE) if INPUT_FILE else None
     if resolved_input and os.path.exists(resolved_input):
@@ -176,7 +174,7 @@ def process_repositories():
                     if domain.startswith("www."):
                         domain = domain[4:]
                     if domain and not domain.startswith("#") and not is_excluded(domain):
-                        all_domains.add(domain)
+                        add_domain(domain)
             print(f"   Loaded {len(all_domains)} initial domains from '{resolved_input}'.")
         except Exception as e:
             print(f"  [!] Failed to read input file: {e}")
@@ -200,18 +198,17 @@ def process_repositories():
                 continue
 
             print("  -> Scanning source files...")
-            repo_domains = set()
-
-            for root, _, files in os.walk(temp_dir):
-                if ".git" in root.split(os.sep):
-                    continue
+            for root, dirs, files in os.walk(temp_dir):
+                dirs[:] = [d for d in dirs if d not in SKIP_DIR_NAMES]
                 for file in files:
+                    if os.path.splitext(file)[1].lower() not in SCAN_EXTENSIONS:
+                        continue
                     file_path = os.path.join(root, file)
+                    if os.path.getsize(file_path) > MAX_FILE_BYTES:
+                        continue
                     extracted = extract_domains_from_file(file_path)
-                    repo_domains.update(extracted)
-
-            print(f"  -> Extracted {len(repo_domains)} new candidate domains.")
-            all_domains.update(repo_domains)
+                    for domain in extracted:
+                        add_domain(domain)
 
         finally:
             print("  -> Deleting clone...")
