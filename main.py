@@ -308,7 +308,6 @@ def run_brave_search(
     blocklist: set[str],
     whitelist: set[str],
     blocklist_path: Path,
-    keywords_path: Path,
     state_path: Path,
 ) -> None:
     cfg = settings["brave_search"]
@@ -321,12 +320,8 @@ def run_brave_search(
     if not api_key:
         raise RuntimeError(f"Set {api_key_env} in your environment.")
 
-    if not keywords_path.exists():
-        raise FileNotFoundError(f"Missing keywords file: {keywords_path}")
-
-    kw_data = json.loads(keywords_path.read_text(encoding="utf-8"))
-    format_groups = kw_data.get("format_groups", [])
-    prompts = kw_data.get("prompts", [])
+    format_groups = cfg.get("format_groups", [])
+    prompts = cfg.get("prompts", [])
     invalid_symbols = set(settings.get("git_scan", {}).get("invalid_symbols", []))
 
     state = {"requests_used": 0, "completed_queries": []}
@@ -400,14 +395,13 @@ def main() -> None:
 
     blocklist_path = resolve_path(paths["blocklist_file"])
     whitelist_path = resolve_path(paths["whitelist_file"])
-    keywords_path = resolve_path(paths["keywords_file"])
     state_path = resolve_path(paths["state_file"])
 
     blocklist = load_blocklist(blocklist_path)
     whitelist = load_whitelist(whitelist_path)
 
     run_git_scanner(settings, blocklist, whitelist, blocklist_path)
-    run_brave_search(settings, blocklist, whitelist, blocklist_path, keywords_path, state_path)
+    run_brave_search(settings, blocklist, whitelist, blocklist_path, state_path)
 
     if paths.get("rewrite_whitelist", True):
         save_whitelist(whitelist_path, whitelist)

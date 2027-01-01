@@ -47,6 +47,33 @@
     "safesearch": "off",
     "operators": "true",
     "max_retries": 4,
-    "timeout": 30
+    "timeout": 30,
+    "format_groups": [
+      "(manga OR manhwa OR manhua OR webtoon OR toon)",
+      "(anime OR \"light novel\" OR \"visual novel\")",
+      "(comic OR doujinshi)"
+    ],
+    "prompts": [
+      "online in English free",
+      "en línea en español gratis",
+      "online auf Deutsch kostenlos",
+      "オンライン 日本語 無料",
+      "en ligne en français gratuit",
+      "online em português grátis",
+      "онлайн на русском бесплатно",
+      "online in italiano gratis",
+      "online in het Nederlands gratis",
+      "online po polsku za darmo",
+      "çevrimiçi Türkçe ücretsiz",
+      "online dalam bahasa Indonesia gratis",
+      "在线 中文 免费",
+      "آنلاین به فارسی رایگان",
+      "online v češtině zdarma",
+      "trực tuyến bằng tiếng Việt miễn phí",
+      "온라인 한국어 무료",
+      "عبر الإنترنت باللغة العربية مجانا",
+      "онлайн українською безкоштовно",
+      "online magyarul ingyen"
+    ]
   }
 }
