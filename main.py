@@ -291,7 +291,7 @@ def search_populate(
         results = payload.get("web", {}).get("results", [])
         for item in results:
             host = normalize_host(item.get("url", ""), invalid_symbols)
-            if not host or is_whitelisted(host, whitelist, check_parents=True):
+            if not host or is_whitelisted(host, whitelist, check_parents=False):
                 continue
             if host not in blocklist:
                 blocklist.add(host)
