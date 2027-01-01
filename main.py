@@ -170,7 +170,7 @@ def run_git_scanner(
     valid_tlds = fetch_valid_tlds(cfg["tld_url"])
 
     # Prune any pre-existing whitelisted entries
-    blocklist.difference_update(d for d in blocklist if is_whitelisted(d, whitelist, check_parents=False))
+    blocklist.difference_update(d for d in list(blocklist) if is_whitelisted(d, whitelist, check_parents=False))
 
     for idx, repo_url in enumerate(repos, 1):
         print(f"\n[{idx}/{len(repos)}] Processing: {repo_url}")
