@@ -15,6 +15,7 @@
 02.cosmicscans.to
 02.hwago.xyz
 02.kaguya.pro
+02.komiku.asia
 02.manhwaland.land
 02.ngomik.cc
 03.lumosgg.com
@@ -291,7 +292,6 @@ aasurrscans.com
 abakascans.com
 abismonovel.com.br
 about.lezhin.com
-about.me
 abyss.to
 ac.qq.com
 account-api.zaimanhua.com
@@ -345,6 +345,7 @@ aidoru-online.me
 aifu2x.udp.jp
 aifuxl.com
 ailurascans.com
+aimangatranslation.com
 aineteam.it
 ainovel.ru
 ainzscans.net
@@ -404,7 +405,6 @@ amarullz.com
 amascan.com
 amasian.tv
 amatsukaze.rl404.com
-amiami.com
 amourhub.com
 amvhell.com
 amvnews.ru
@@ -729,6 +729,7 @@ animepahe.pw
 animepahe.ru
 animepalm.com
 animeparadise.moe
+animepilot.pl
 animeportal.gr
 animeprofile.com.br
 animeradio.de
@@ -1011,6 +1012,7 @@ anyonemanga.com
 anzmanga25.com
 anzmangashd.com
 aoashimanga.com
+aoihetraduzioni.wordpress.com
 aosikazy.com
 aosikazy.vip
 aosikazy10.com
@@ -1040,18 +1042,15 @@ api.argoscomics.online
 api.ariatoon.com
 api.asurascans.com
 api.baozinho.com
-api.bilibili.com
 api.bladetoons.com
 api.bookriver.ru
 api.bukazyw.fun
 api.cdnlibs.org
 api.cdnrulib.link
-api.ciao.shogakukan.co.jp
 api.cloudkk-v1.xyz
 api.coffeemanga.shop
 api.comick.fun
 api.comicland.org
-api.comico.jp
 api.convex.fanon.co
 api.copy4000.com
 api.creative-comic.tw
@@ -1071,7 +1070,6 @@ api.ffzyapi.com
 api.funktoon.com
 api.g14o.cc
 api.genesistudio.com
-api.globalcomix.com
 api.gmanga.me
 api.gojoscans.com
 api.golgebahcesi.com
@@ -1098,11 +1096,11 @@ api.luscious.net
 api.m.dmzj.com
 api.magustoon.org
 api.manga-nova.com
+api.manga-webtoon.com
 api.manga2026.xyz
 api.mangacopy.com
 api.mangade.io
 api.mangadex.network
-api.mangadex.org
 api.mangaflix.net
 api.mangahona.pl
 api.mangako.xyz
@@ -1150,7 +1148,6 @@ api.reaperscans.com
 api.rehanman.com
 api.remanga.org
 api.rewayat.club
-api.ridibooks.com
 api.roseveil.org
 api.ryukomik.web.id
 api.sacachispa.site
@@ -1193,7 +1190,6 @@ api.visorkoi.com
 api.vodkok2.com
 api.voratoon.com
 api.vortexscans.org
-api.wattpad.com
 api.wetriedtls.com
 api.wujinapi.me
 api.xbapi.cc
@@ -1364,6 +1360,7 @@ atsu.moe
 attackontitanmangas.online
 auntmanhwa.com
 auratoons.com
+austinanime.wordpress.com
 auth.mangadex.org
 auth.namicomi.com
 author.today
@@ -1416,6 +1413,7 @@ bakai.org
 bakaloli.eu
 bakaman.net
 bakamh.com
+bakisah.com
 bakkin.moe
 baltimes.com
 bambooua.com
@@ -1436,6 +1434,7 @@ baramangaonline.com
 barmanga.com
 basic.pp.ua
 bastard-webtoon.fandom.com
+batcave.biz
 bato.onl
 bato.to
 bato1.co.uk
@@ -1454,7 +1453,6 @@ bbato.com
 bcmanga.org
 bdebooks.com
 bdplus.cc
-beacons.ai
 beastnovels.com
 beastscans.net
 beatrice-raws.org
@@ -1519,7 +1517,6 @@ bilingualmanga.com
 bilingualmanga.org
 bilinovel.com
 bimiacg10.net
-bio.link
 birdmanga.com
 birdtoon.net
 birthdaybff.com
@@ -1539,6 +1536,7 @@ bladetoons.com
 blastwave-comic.com
 blcnimghost2.cc
 bleach-mx.net
+bleachbrasiltv.blogspot.com
 bleachexile.com
 bleachmx.fr
 blinktoon.com
@@ -1598,7 +1596,6 @@ booru.org
 booru.pixiv.pics
 booru.plus
 boosei.net
-booth.pm
 boratscans.com
 bornrealist.com
 borntobenovel.com
@@ -1606,6 +1603,7 @@ boruto-manga.com
 boruto-online.com
 boruto2bluevortex.com
 botitranslation.com
+boukendan.wordpress.com
 boukenshin.net
 boxmanga.com
 boxnovel.com
@@ -1698,6 +1696,7 @@ cartooncrazy.uno
 cartooniverse.co.uk
 cartoonporn.to
 cartoonstock.com
+casteloyaoi.blogspot.com
 cat-300.com
 cat300.com
 catalog.mokuro.moe
@@ -1722,21 +1721,12 @@ ccdn.lezhin.com
 cclawtranslations.home.blog
 cd1.softkomik.online
 cda.pl
-cdjapan.co.jp
 cdn-a.efsaneler2.can.re
-cdn-ak-img.shonenjumpplus.com
 cdn-el.efsaneler2.can.re
 cdn-es.efsaneler2.can.re
-cdn-img.comic-action.com
-cdn-img.comic-days.com
 cdn-img.comic-gardo.com
-cdn-img.kuragebunch.com
 cdn-img.magcomi.com
-cdn-img.pocket.shonenmagazine.com
-cdn-img.tonarinoyj.jp
 cdn-img.viewer.heros-web.com
-cdn-img.www.corocoro.jp
-cdn-img.www.sunday-webry.com
 cdn-l.efsaneler2.can.re
 cdn-static.desu.xxx
 cdn-t.efsaneler2.can.re
@@ -1838,6 +1828,7 @@ chiru.no
 chitaka.com.ua
 chochox.com
 chomikuj.pl
+chooiin.com
 chrysanthemumgarden.com
 chujia.cc
 ciao.shogakukan.co.jp
@@ -2001,6 +1992,7 @@ comics.org
 comics.pie.co.jp
 comics18.org
 comics888.com
+comicsai.org
 comicsbeat.com
 comicscans.org
 comicsdb.ru
@@ -2008,6 +2000,7 @@ comicsdecoleccion.com
 comicsgate.net
 comicsgratis.com
 comicshd-c.mrblue.com
+comicshentai.com
 comicshoplocator.com
 comicshub.cc
 comicskingdom.com
@@ -2098,6 +2091,7 @@ crunchyroll.com
 crunchyscan.st
 crystalcomics.com
 csmmanga.com
+csnovel.blogspot.com
 cubari.moe
 cubiq.ru
 cucumbermanga.com
@@ -2115,6 +2109,7 @@ cycomi.com
 cyfmanga.com
 cypherscans.xyz
 cyrisia.com
+czarnarozademona.blogspot.com
 czmanga.com
 czytaj-mangi.pl
 czytajkomiksy.pl
@@ -2221,7 +2216,6 @@ desu.me
 desu.uno
 desu.win
 desuarchive.org
-detik.com
 devilnovels.com
 devilscan.com
 devilscans.com
@@ -2246,7 +2240,6 @@ dimanba.com
 dingmanhua.com
 dinnerku.com
 disasterscans.com
-discord.me
 discountmanga.com
 discountmanga.fr
 diskusscan.com
@@ -2292,6 +2285,7 @@ dokiraw.beer
 dokiraw.click
 dokiraw.site
 dokiraw.space
+dokitruyen.com
 dokkomanga.com
 dokusho-ojikan.jp
 dokushoclub.com
@@ -2318,6 +2312,7 @@ doujin.desu.xxx
 doujin.io
 doujin69.com
 doujinb.com
+doujinden.vercel.app
 doujindesu.biz
 doujindesu.now
 doujindesu.tv
@@ -2335,6 +2330,7 @@ doujins.com
 doujinshell.net
 doujinshi.online
 doujinshi.pro
+doujinshinaruhina.wordpress.com
 doujinshiworld.forumcommunity.net
 doujinstyle.com
 doujinx-h.com
@@ -2455,6 +2451,7 @@ egscomics.com
 eientei.xyz
 eightysixar.blogspot.com
 eiwamangastore.com
+ekomiks.wordpress.com
 elanimehd.net
 elarctoon.com
 eldermanga.com
@@ -2475,6 +2472,7 @@ elvosque.es
 emaqi.com
 embtaku.pro
 eminenceshadow.online
+emodjeh.blogspot.com
 emperorscan.com
 emperorscan.mundoalterno.org
 empirenovel.com
@@ -2552,7 +2550,6 @@ estrellasmanga.com
 eternalbabes.com
 eternalmangas.org
 eternalune.com
-etsy.com
 etudetranslations.com
 etv.vip
 eu.kanade.tachiyomi.sy
@@ -2757,7 +2754,6 @@ french-anime.com
 frieren.online
 frixysubs.pl
 frogkun.com
-fromjapan.co.jp
 frontalweb.com.ar
 frontlinejp.net
 fropi.net
@@ -2807,6 +2803,7 @@ galaxynovels.com
 galinhasamurai.com
 galleryepic.com
 gamcore.com
+gamelodge.com.br
 gamerkun.com
 gamersgallery.com
 gamesider.com
@@ -2832,6 +2829,7 @@ geasscomics.xyz
 geceninlordu.com
 gedecomix.com
 geekdot.live
+geekjunior.fr
 geeknabe.com
 geekstations.com.br
 geekymatters.com
@@ -2886,6 +2884,7 @@ gmanga.org
 go-manga.com
 go-mangax.com
 go.rmhfrtnd.com
+go2think.com
 goatformat.com
 goblin-slayer.net
 goblinsguide.com
@@ -3548,7 +3547,6 @@ hmanga.asia
 hmanga.org
 hmanhwa.com
 hmcdrscan.site
-hmv.co.jp
 hmvmania.com
 hmvolumestorage.b-cdn.net
 hni-scantrad.com
@@ -3566,6 +3564,7 @@ hololive.wiki
 hololive.zone
 hololivetoday.com
 hololyzer.net
+holydienteam.wordpress.com
 holyscans.com.tr
 home.novel-gate.com
 honey-manga.com.ua
@@ -3626,7 +3625,6 @@ hyakuro.net
 i.eahentai.com
 i.giantitp.com
 i.hamreus.com
-i.imgur.com
 i.iwara.tv
 i.mangaraw.lat
 i0.hdslb.com
@@ -3683,6 +3681,7 @@ image2.otakuscan.net
 image3.otakusan.net
 image3.shopotaku.net
 imagecomics.com
+imagelator.com
 imagepi.otakuscan.net
 images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com
 images.comics-tracker.net
@@ -3758,6 +3757,7 @@ index.fansubcar.tel
 indianmanga.com
 indimanga.in
 indo18h.com
+indocalize.wordpress.com
 indowebnovel.id
 indratranslations.com
 indscribe.com
@@ -3827,6 +3827,7 @@ it.mangatoon.mobi
 it.niadd.com
 it.ninemanga.com
 it.novelcool.com
+it.thepornlinks.com
 italianlightnovel.com
 itanime.com
 ithinkilikeyou.net
@@ -3883,7 +3884,6 @@ jestful.net
 jetanimes.com
 jeuxmangas.net
 jeuxonline.info
-jeuxvideo.com
 jflee.co
 jiangzaitoon.cc
 jigokumuke.weebly.com
@@ -4124,7 +4124,6 @@ kings-of-darkness.wixsite.com
 kingsmanga.net
 kiniga.com
 kininatteru-hito-ga-otoko-ja-nakatta.com
-kinokuniya.com
 kinu-sekigushi.com
 kirapo.jp
 kiraproject.lat
@@ -4479,6 +4478,7 @@ komikindo.info
 komikindo.sh
 komikindo.tv
 komikita.org
+komikku-app.github.io
 komiklab.com
 komikmama.co
 komikmanhwa.me
@@ -4725,6 +4725,7 @@ light-novel-story-reader.en.uptodown.com
 light-novel.en.softonic.com
 light-pig-37.tachibana-shin.deno.net
 lightnovel.de
+lightnovel.pl
 lightnovel.to
 lightnovel.us
 lightnovel.vn
@@ -4735,6 +4736,8 @@ lightnovelcave.com
 lightnoveldaily.com
 lightnovelfr.com
 lightnovelheaven.com
+lightnovelita.wordpress.com
+lightnovelitalia.wixsite.com
 lightnovelplus.com
 lightnovelpub.com
 lightnovelpub.me
@@ -4769,6 +4772,7 @@ linkmanga.com
 linkstartscan.xyz
 linovel.net
 linovelib.com
+lire-manga.com
 lirecomic.top
 lirescan.me
 lirescanvf.com
@@ -4776,6 +4780,7 @@ listen.moe
 lite.aniwave.to
 littleakiba.ch
 littlexgarden.com
+litv.tv
 liumanhua.com
 live-ranking.userlocal.jp
 live.fanmingming.com
@@ -4796,6 +4801,7 @@ lnmakineceviri.blogspot.com
 lnmtl.com
 lnori.com
 lnreader.app
+lnspanish.blogspot.com
 lnvn.top
 loadingartist.com
 locorabia.myportfolio.com
@@ -4817,6 +4823,7 @@ long91.xyz
 long92.org
 longjm.com
 longjm.org
+loobyt.org
 lookism.me
 lookismscans.online
 looksim.online
@@ -4844,6 +4851,7 @@ luciferanimes.com
 luciferdonghua.in
 luciferdonghua.one
 luciferdonghua.org
+ludoshiro.it
 luffymanga.com
 luffymanga.online
 luinovel.site
@@ -4905,7 +4913,6 @@ m.g-mh.org
 m.happymh.com
 m.hipmh.com
 m.idmzj.com
-m.imgur.com
 m.isekaiscan.to
 m.mangabat.com
 m.meownime.ai
@@ -4969,7 +4976,6 @@ malupdaterosx.moe
 manarox.com
 manatoki552.net
 manben.com
-mandarake.co.jp
 manga-1001.com
 manga-5.com
 manga-ai-land.blogspot.com
@@ -5603,6 +5609,7 @@ mangatoto.org
 mangatoto.xyz
 mangatown.com
 mangatraders.com
+mangatranslate.com
 mangatranslate.online
 mangatrend.org
 mangatuk.com
@@ -6167,6 +6174,7 @@ mvlempyr.io
 mwebtoon-phinf.pstatic.net
 mwfansub.net
 mwfdownloads.net
+mwm.ai
 mwmanga.net
 mwmw.cc
 mxplayer.in
@@ -6244,6 +6252,7 @@ nano-manga.com
 nanomachin.com
 nanomachinescans.com
 narasininja.net
+naruhinabr.wordpress.com
 naruldonghua.com
 narunet.servermh.net
 naruto-mx.com
@@ -6297,6 +6306,7 @@ netmanga.com
 nettruyen.com.co
 nettruyen.com.vn
 nettruyen.info
+nettruyen.net.vn
 nettruyen13s.com
 nettruyen17s.com
 nettruyen37.com
@@ -6352,6 +6362,7 @@ nhentai.com
 nhentai.io
 nhentai.jp.net
 nhentai.net
+nhentai.online
 nhentai.to
 nhentai.website
 nhentai.xxx
@@ -6438,6 +6449,7 @@ novelanelo.com
 novelarchive.cc
 novelarchive.st
 novelarrow.com
+novelas-visuales-independientes.blogspot.com
 novelasligera.com
 novelasligeras.net
 novelasmaschafas.blogspot.com
@@ -6451,6 +6463,7 @@ novelbuddy.me
 novelchapter.com
 novelcool.com
 novelcrow.com
+novelday.net
 noveldeglace.com
 noveldex.io
 noveldiyari.com
@@ -6471,6 +6484,7 @@ noveli.to
 novelib.com
 novelid.org
 novelight.net
+noveljp.wordpress.com
 novelki.pl
 novelku.org
 novelleleggere.com
@@ -6502,6 +6516,7 @@ novelsonline.org
 novelsparadise.site
 novelstown.cyou
 noveltoon.mobi
+noveltoon.vn
 noveltr.com
 noveltr.net
 noveltranslate.com
@@ -6718,7 +6733,6 @@ otl.moe
 otomi-games.com
 otruyen.cc
 otsugami.id
-ouest-france.fr
 ouo.si
 ourfeel.jp
 ourmanga.com
@@ -6787,6 +6801,7 @@ peppercarrot.com
 perf-scan.fr
 perf-scan.xyz
 perfect-world-novel.fandom.com
+persianrose.co.uk
 pgxdy.com
 phantomscans.com
 phate.io
@@ -6836,7 +6851,6 @@ planetadasolidao.queroumforum.com
 planete-bd.org
 platinumlilyscan.com
 platinumscans.com
-play-asia.com
 play-games.com
 play.hypercomic.io
 playeng.animeapps.top
@@ -6853,6 +6867,7 @@ playtaku.net
 playtorrio.pages.dev
 playtorrio.xyz
 playvisualnovels.com
+pleiadestranslations.wordpress.com
 plotnf.com
 plotnofansub.com
 plumacomics.cloud
@@ -7235,6 +7250,7 @@ remarriedempressmangafree.com
 rematanime.com
 renascans.net
 renovels.org
+renpybrasil.blogspot.com
 requiemtls.com
 res.pawread.com
 res.taotu.org
@@ -7679,9 +7695,11 @@ sonako.fandom.com
 sonicmtl.com
 sora.fans
 soraraw.com
+sosdanbr.wordpress.com
 sougouwiki.com
 soul-anime.us
 souleatermanga.online
+soulengineproject.itch.io
 soulscans.my.id
 soulsociety.to
 sousou-no-frieren.com
@@ -7693,6 +7711,7 @@ sp.manga.nicovideo.jp
 spanish.seraphic-deviltry.com
 sparkmanga.net
 specterscans.com
+spectertoon.com
 spectralx.site
 speed-manga.com
 speed-manga.net
@@ -7708,6 +7727,7 @@ spoilerplus.ac
 spoilerplus.sc
 spoilerplus.tv
 spookyentertainment.com.ar
+springtoons.org
 spy-family.com
 spyxfan.com
 squadxfbs.com
@@ -7757,7 +7777,6 @@ storage.kaguyacdn.my.id
 storage.lunaranime.ru
 storage.newmanga.org
 storage.whytoon.com
-store.steampowered.com
 storyabout-us.com
 storyberries.com
 storyseedling.com
@@ -7801,8 +7820,10 @@ sunsetmanga.com
 sunsetscans.com.tr
 sunshinebutterflyscan.com
 sunxdcc.com
+sunyinyufi.wordpress.com
 suoniapi.com
 supabase.nexusmangas.com
+super.sexkomix22.com
 superanimes.biz
 superanimes.org
 supercartoons.net
@@ -7813,7 +7834,6 @@ supermangas.site
 supermegacomics.com
 supernative.tv
 superpixel.com
-suruga-ya.com
 suryacomics.com
 suryascans.org
 suryatoon.com
@@ -7930,6 +7950,7 @@ terebess.hu
 terra-historicus.hypergryph.com
 teslogos.com
 test.niadd.com
+texttomanga.com
 tgmanga.com
 thaimanga.net
 thatnovelcorner.com
@@ -8012,6 +8033,7 @@ tips.clip-studio.com
 tiraninha.world
 tiratelas.net
 titan-comics.com
+tjincit.wordpress.com
 tkgames.jp
 tkor.dog
 tkor131.com
@@ -8037,6 +8059,7 @@ todo-anime.net
 todoanimes.com
 todofamilias.com
 todoomangas.com
+toiyeuvanhoanhatban.wordpress.com
 tojimanhwas.com
 tokimeki.fr
 toku555.com
@@ -8130,6 +8153,7 @@ toonsutra.com
 toontaku.com
 toontop.io
 toonverse.net
+toonvrf.b-cdn.net
 toonw.com
 toonworld4all.me
 toonx.to
@@ -8170,6 +8194,7 @@ touhoudb.com
 toutlemangax.com
 towerofgod.top
 toyoureternitymanga.com
+tr-novel.vercel.app
 trace.moe
 trackholo.live
 trad-index.com
@@ -8199,6 +8224,7 @@ truycapcuutruyen.pages.dev
 truyen.moe
 truyen.tangthuvien.vn
 truyen18.co
+truyen3hsangbl.com
 truyenchon.com
 truyenchu.vn
 truyenconect.com
@@ -8250,6 +8276,7 @@ tunovelaligera.com
 tupa.zerobyw33.com
 turkanime.co
 turkcelightnovels.com
+turkcelightnovels.wordpress.com
 turkcemanga.com
 turkcemangaoku.com
 turkcemangaoku.com.tr
@@ -8301,6 +8328,7 @@ ultimate-manga.com
 ultra.fandom.com
 umaru.to
 umetruyenz.org
+umi-monogatari.blogspot.com
 uncensoredmanga.com
 unclefromanotherworld.com
 uncoached.com
@@ -8324,6 +8352,7 @@ universe.leagueoflegends.com
 universoanimes.com
 universofmanga.com
 universohentai.com
+universonl.wordpress.com
 uniwersumdccomics.com.pl
 unixmanga.com
 unlimited.waifu2x.net
@@ -8331,7 +8360,6 @@ unpai.red
 unseen-japan.com
 up-manga.com
 update.spotv24.com
-uploads.mangadex.org
 uploads.namicomi.com
 urasunday.com
 us-central1-mangamoapp1.cloudfunctions.net
@@ -8383,6 +8411,7 @@ v5.luvyaa.co
 v5.voratoon.com
 v6.luvyaa.co
 v7.kiryuu.to
+v7.luvyaa.co
 v8.kiryuu.to
 vagabond-manga.online
 vagmanga.com
@@ -8457,8 +8486,11 @@ visual-novel.io
 visualikigai.cmpunjabrashancard.pk
 visualnovel.ru
 visualnovelbrasil.com.br
+visualnoveldescarga.blogspot.com
+visualnoveleoutrosgames.blogspot.com
 visualnovelgames.org
 visualnovelgenerator.com
+visualnoveljuegos.blogspot.com
 visualnovelparapc.com
 visualnovels.com
 visualnoveluniverse.com
@@ -8467,6 +8499,7 @@ vitruyen1.com
 vivhunter.com
 vivicomi.top
 vivicomi21.info
+vivicomic.com
 vivutruyen.com
 vixenlogic.com
 viz.com
@@ -8640,6 +8673,7 @@ webofcomics.top
 webshonen.com
 webtoon-app.com
 webtoon-phinf.pstatic.net
+webtoon.en.aptoide.com
 webtoon.fandom.com
 webtoon.uk
 webtoon.xyz
@@ -8688,6 +8722,7 @@ wetruyen.com
 wfwf414.com
 wfwf507.com
 wfwf567.com
+wg.saop.cc
 wgeydzfmtehdkosxwnai.supabase.co
 whalemanga.com
 whatnerd.com
@@ -8729,6 +8764,7 @@ wnacglink.top
 wnmanga.shop
 wnmtl.com
 wntl.net
+woblink.com
 woimh.com
 wolftoon.lovable.app
 wolongzy.cc
@@ -8923,7 +8959,6 @@ yagahentai.com
 yahsirou.xyz
 yakshacomics.com
 yande.re
-yandex.com
 yanmaga.jp
 yanpfansub.com
 yaoi-chan.me
@@ -8944,6 +8979,7 @@ yaoii.com
 yaoiita.weebly.com
 yaoimangaoku.net
 yaoimangaonline.com
+yaoinosekaifansub.blogspot.com
 yaoiotaku.com
 yaoiscan.com
 yaoiscan.fr
@@ -8962,7 +8998,6 @@ yenime.net
 yenpress.com
 yeolliestorytime.com
 yeppuu.com
-yesasia.com
 yesmanga.cc
 yespornpics.com
 yhzy.cc
@@ -9021,6 +9056,7 @@ yumi-chan.piggymoo.com
 yumicoradio.net
 yuminekochips.info
 yummyanime.org
+yummyanime.tv
 yuna.moe
 yupmanga.com
 yuraieditions.com
